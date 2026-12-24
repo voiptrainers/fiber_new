@@ -11,6 +11,7 @@ for (const f of ['style.css', 'main.js', 'shop.js', 'payment.js', 'checkout.js',
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const wa = text => `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(text)}`;
 const tel = company.phone.replace(/[^+\d]/g, '');
+const phoneLinks = () => company.phones.map(p => `<a href="tel:${p.replace(/[^+\d]/g, '')}">${esc(p)}</a>`).join('');
 
 // A media file is used only if it exists, so a missing file never shows as broken.
 const missing = new Set();
@@ -77,7 +78,7 @@ ${body}
   <div><a class="logo" href="index.html">${logo()}</a><p>${esc(company.tagline)}</p></div>
   <div><h3>Products</h3>${categories.map(c => `<a href="${c.page}">${esc(c.name)}</a>`).join('')}</div>
   <div><h3>Company</h3><a href="about.html">About</a><a href="service.html">Service & Support</a><a href="certificates.html">Certificates</a><a href="dealer.html">Become a Dealer</a><a href="privacy.html">Privacy</a></div>
-  <div><h3>Contact</h3><p>${esc(company.address)}</p><a href="tel:${tel}">${esc(company.phone)}</a><a href="mailto:${esc(company.email)}">${esc(company.email)}</a></div>
+  <div><h3>Contact</h3><p>${esc(company.address)}</p>${phoneLinks()}<a href="mailto:${esc(company.email)}">${esc(company.email)}</a></div>
 </div>
 <div class="wrap copy"><span>© ${new Date().getFullYear()} ${esc(company.name)}. All rights reserved.</span>
 <span>${esc(company.productBrand)} names, logo and product media belong to ${esc(company.productMaker)}</span></div></footer>
@@ -261,10 +262,28 @@ page('downloads.html', 'Downloads', 'Splicer and cleaver apps for your phone, an
 page('dealer.html', 'Become a dealer', 'Apply to sell our fibre optic equipment.', hero('Become a Dealer', 'Sell and support fibre tools in your region.', [['Become a Dealer']]) +
   section(`<div class="split"><div>${head('Partnership', 'What we look for')}<ul class="ticks"><li>Experience with telecom or networking customers</li><li>A registered business</li><li>Ability to give basic after-sales help</li></ul></div>
   ${form('Dealer application', field('Name', 'Name') + field('Company', 'Company') + field('City and state', 'City') + field('Phone', 'Phone', 'tel') + field('About your business', 'About', 'textarea'))}</div>`));
+const icons = {
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  email: '<path d="M3 6h18v12H3zM3 7l9 7 9-7"/>',
+  address: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' };
+const socials = { facebook: ['Facebook', 'f', '#1877f2'], x: ['X', '𝕏', '#000'], instagram: ['Instagram', 'ig', '#c13584'], linkedin: ['LinkedIn', 'in', '#0a66c2'], youtube: ['YouTube', '▶', '#d60000'], pinterest: ['Pinterest', 'P', '#e60023'] };
+const detail = (icon, label, body) => `<li><span class="ci"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg></span><div><b>${label}</b>${body}</div></li>`;
+const socialLinks = Object.entries(socials).filter(([k]) => company.social[k])
+  .map(([k, [name, mark, color]]) => `<a href="${esc(company.social[k])}" aria-label="${name}" style="background:${color}" target="_blank" rel="noopener">${mark}</a>`).join('');
+const input = (type, name, label, required, cls = '') => `<input class="${cls}" type="${type}" name="${name}" aria-label="${label}" placeholder="${label}${required ? ' *' : ''}"${required ? ' required' : ''}>`;
 page('contact.html', 'Contact us', `Contact ${company.name} for quotes and support.`, hero('Contact us', 'Ask for a quote, a demo or help.', [['Contact']]) +
-  section(`<div class="split"><div>${head('Reach us', 'We are here to help')}<ul class="info"><li><b>Address</b>${esc(company.address)}</li><li><b>Phone</b><a href="tel:${tel}">${esc(company.phone)}</a></li><li><b>Email</b><a href="mailto:${esc(company.email)}">${esc(company.email)}</a></li><li><b>Hours</b>${esc(company.hours)}</li></ul>
-  <a class="btn outline" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.address)}">Open in Google Maps</a></div>
-  ${form('Website enquiry', field('Name', 'Name') + field('Phone', 'Phone', 'tel') + field('Email', 'Email', 'email', false) + field('Message', 'Message', 'textarea'))}</div>`));
+  section(`<div class="contact">
+  <form class="card form contact-form" data-subject="Website enquiry"><h2>We're here to help you choose the right technology</h2>
+    ${input('text', 'Name', 'Name', true)}${input('email', 'Email', 'Email')}${input('tel', 'Phone', 'Phone', true)}
+    <select name="Query for" aria-label="Query for" required><option value="">Query For *</option>${[...categories.map(c => c.name), 'Service and repair', 'Become a dealer', 'Something else'].map(o => `<option>${esc(o)}</option>`).join('')}</select>
+    ${input('text', 'Address', 'Address', false, 'full')}<textarea class="full" name="Message" rows="5" aria-label="Message" placeholder="Message"></textarea>
+    <div class="actions full"><button class="btn" type="submit" value="whatsapp">Submit Now</button><button class="btn outline" type="submit" value="email">Send by email</button></div>
+    <p class="note full">This opens WhatsApp or your email app with your message filled in. Review it and press send there.</p></form>
+  <div><span class="kicker">Let's connect</span><h2>Let's discuss your requirements and find the right solution.</h2>
+    <ul class="contact-list">${detail('phone', 'Phone', phoneLinks())}${detail('email', 'Email', `<a href="mailto:${esc(company.email)}">${esc(company.email)}</a>`)}
+    ${detail('address', 'Address', `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(company.address)}" target="_blank" rel="noopener">${esc(company.address)}</a>`)}${detail('clock', 'Hours', `<span>${esc(company.hours)}</span>`)}</ul>
+    ${socialLinks ? `<div class="social">${socialLinks}</div>` : ''}</div></div>`, 'alt'));
 // ---------- Store: checkout, admin, added products ----------
 const data = {
   seller: company.name, address: company.address, phone: company.phone, email: company.email, whatsapp: company.whatsapp,

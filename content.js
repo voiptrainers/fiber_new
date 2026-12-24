@@ -1,5 +1,4 @@
 // Edit your business details and products here, then run:  node build.js
-// Company contact details below are still PLACEHOLDERS.
 // Product names, specs, photos and certificates come from signalfire.in. Publish them only with permission.
 const m = 'assets/media/'; // media folder, relative to the site folder
 
@@ -10,12 +9,16 @@ exports.company = {
   productBrand: 'Signal Fire',
   productMaker: 'Signal Fire Technology Co., Ltd.',
   tagline: 'Fibre optic splicing and testing equipment, with support you can reach.',
-  phone: '+91 00000 00000',
-  whatsapp: '910000000000', // country code + number, digits only
-  email: 'info@example.com',
-  address: 'Your street, City, State, PIN, India',
+  phones: ['+91 7506502277', '+91 8108000212', '+91 2250020120'], // the first one shows in the top bar
+  whatsapp: '917506502277', // country code + number, digits only
+  email: 'support@yoshield.in',
+  address: 'Gala no 319, A Wing, Antop Hill Warehousing Complex, Antop Hill, Mumbai, Maharashtra 400037',
+  // Paste your page links between the quotes. An icon appears only when its link is filled in.
+  social: { facebook: '', x: '', instagram: '', linkedin: '', youtube: '', pinterest: '' },
   hours: 'Mon to Sat, 9:00 AM to 6:00 PM'
 };
+
+exports.company.phone = exports.company.phones[0];
 
 // Product categories. Each gets its own page and an entry in the Products menu.
 exports.categories = [

@@ -418,3 +418,23 @@ a.card.fx:hover,.product.fx:hover,.fx.card:hover{transform:perspective(900px) ro
 @keyframes signal{0%,56%{opacity:0;stroke-dashoffset:60}60%{opacity:1}88%{opacity:1;stroke-dashoffset:-1000}92%,100%{opacity:0;stroke-dashoffset:-1000}}
 @media(prefers-reduced-motion:reduce){.progress,.float{animation:none}.splice .left,.splice .right{transform:none}}
 @media print{.progress,.strands,.ticker{display:none!important}}
+
+/* Contact page */
+.contact{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:start}.contact>*{min-width:0}
+.contact-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:36px}
+.contact-form h2{grid-column:1/-1;font-size:1.3rem}
+.contact-form .full,.contact-form .note{grid-column:1/-1}
+.contact-form input,.contact-form select,.contact-form textarea{margin:0;width:100%;min-width:0}
+.contact-form .actions,.contact-form .note{margin:0}
+.contact-list{list-style:none;margin-top:24px}
+.contact-list li{display:flex;gap:16px;margin-bottom:24px}
+.contact-list .ci{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#007a5714;color:var(--blue)}
+.contact-list svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.contact-list b{display:block;font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.contact-list a,.contact-list span:not(.ci){display:block;color:var(--navy);font-weight:500;overflow-wrap:anywhere}
+.contact-list a:hover{color:var(--blue)}
+.social{display:flex;gap:10px;flex-wrap:wrap}
+.social a{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff;font-weight:700;transition:transform .2s}
+.social a:hover{transform:translateY(-4px)}
+@media(max-width:860px){.contact{grid-template-columns:1fr}}
+@media(max-width:560px){.contact-form{grid-template-columns:1fr;padding:22px}}
