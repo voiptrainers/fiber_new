@@ -312,7 +312,7 @@ withScripts('checkout.html', 'payment.js', 'checkout.js');
 page('product.html', 'Product', 'Product details.', hero('Product', 'Product details', [['Products', 'products.html'], ['Product']]) + section('<div id="custom-product"></div>'), 'products.html');
 
 page('admin.html', 'Store admin', 'Manage prices and stock.', hero('Store admin', 'Prices, stock and products.', [['Admin']]) +
-  section(`<form id="admin-login" class="card form narrow"><p class="notice">Default passcode: <b>admin123</b>. Change <code>adminPasscode</code> in content.js, then run <code>node build.js</code>.</p>
+  section(`<form id="admin-login" class="card form narrow">
     <label>Passcode<input type="password" name="passcode" required></label><p class="error" role="alert"></p><button class="btn" type="submit">Open admin</button></form>
   <div id="admin-panel" hidden>
     <p class="notice">Changes here are saved <b>only in this browser</b>. To publish them for everyone: Export store.json, save it next to content.js, run <code>node build.js</code> and deploy.</p>
