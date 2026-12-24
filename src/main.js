@@ -37,7 +37,7 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
   canvas.className = 'sparkles';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.append(canvas);
-  const ctx = canvas.getContext('2d'), colors = ['#ffffff', '#ffb547', '#ff6b8a', '#c48bff'];
+  const ctx = canvas.getContext('2d'), colors = ['#ff7a1a', '#ff9a4d', '#2f9fd6', '#6ec1ee'];
   let particles = [], running = false;
   const resize = () => {
     const ratio = window.devicePixelRatio || 1;
@@ -55,7 +55,7 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
       const r = p.size * p.life;
       ctx.globalAlpha = p.life * 0.85;
       ctx.fillStyle = p.color;
-      ctx.shadowColor = '#9b5cf6';
+      ctx.shadowColor = '#ff9a4d';
       ctx.shadowBlur = 6;
       ctx.beginPath(); // four-point sparkle
       ctx.moveTo(p.x, p.y - r * 2);
@@ -71,11 +71,11 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     particles.push({
-      x: e.clientX, y: e.clientY, life: 1, size: 1 + Math.random() * 2,
+      x: e.clientX, y: e.clientY, life: 1, size: 2.5 + Math.random() * 3.5,
       vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4,
       color: colors[Math.floor(Math.random() * colors.length)]
     });
-    if (particles.length > 60) particles.shift();
+    if (particles.length > 80) particles.shift();
     if (!running) { running = true; requestAnimationFrame(draw); }
   });
 }
@@ -202,7 +202,7 @@ document.querySelectorAll('.page-hero, .cta, .dl-banner').forEach(host => {
   canvas.className = 'strands';
   canvas.setAttribute('aria-hidden', 'true');
   host.prepend(canvas);
-  const ctx = canvas.getContext('2d'), colors = ['#ffb547', '#ff6b8a', '#c48bff'];
+  const ctx = canvas.getContext('2d'), colors = ['#ff9a4d', '#ff8a3d', '#6ec1ee'];
   let width = 0, height = 0, visible = false, frame = 0;
   const draw = time => {
     ctx.clearRect(0, 0, width, height);
@@ -238,3 +238,85 @@ document.querySelectorAll('.page-hero, .cta, .dl-banner').forEach(host => {
     if (visible && !frame) frame = requestAnimationFrame(draw);
   }).observe(host);
 });
+
+// Home page particles: soft bubbles that float upward and move aside for the mouse
+const banner = document.querySelector('.hero');
+if (banner && !reducedMotion) {
+  const hero = banner;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'particles';
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.prepend(canvas);
+  const ctx = canvas.getContext('2d'), tints = ['255,138,61', '74,168,220', '255,178,122', '126,201,242'];
+  const mouse = { x: -999, y: -999 }, random = (from, to) => from + Math.random() * (to - from);
+  let bubbles = [], width = 0, height = 0;
+  const resize = () => {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = hero.clientWidth;
+    height = hero.clientHeight;
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const count = Math.max(16, Math.min(60, Math.round(width * height / 24000))); // fewer on phones
+    bubbles = Array.from({ length: count }, (_, i) => ({
+      x: random(0, width), y: random(0, height), r: random(5, 26), speed: random(0.15, 0.6),
+      phase: random(0, 6.28), alpha: random(0.18, 0.45), tint: tints[i % tints.length]
+    }));
+  };
+  const draw = time => {
+    ctx.clearRect(0, 0, width, height);
+    for (const b of bubbles) {
+      b.y -= b.speed;
+      b.x += Math.sin(time / 1800 + b.phase) * 0.25;
+      const gap = Math.hypot(b.x - mouse.x, b.y - mouse.y);
+      if (gap > 0 && gap < 130) {
+        b.x += (b.x - mouse.x) / gap * 1.8;
+        b.y += (b.y - mouse.y) / gap * 1.8;
+      }
+      if (b.y < -b.r * 2) { b.y = height + b.r * 2; b.x = random(0, width); }
+      const fill = ctx.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.1, b.x, b.y, b.r);
+      fill.addColorStop(0, `rgba(${b.tint},${b.alpha + 0.2})`);
+      fill.addColorStop(1, `rgba(${b.tint},0.05)`);
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = `rgba(${b.tint},0.4)`;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  };
+  addEventListener('pointermove', e => {
+    const box = hero.getBoundingClientRect();
+    mouse.x = e.clientX - box.left;
+    mouse.y = e.clientY - box.top;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -999; });
+  new ResizeObserver(resize).observe(hero);
+  resize();
+  requestAnimationFrame(draw);
+}
+
+// A soft light that follows the mouse
+if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const glow = document.createElement('div');
+  glow.className = 'glow';
+  glow.setAttribute('aria-hidden', 'true');
+  document.body.append(glow);
+  let x = -999, y = -999, tx = -999, ty = -999, moving = false;
+  const follow = () => {
+    x += (tx - x) * 0.12;
+    y += (ty - y) * 0.12;
+    glow.style.transform = `translate(${x}px, ${y}px)`;
+    moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.5;
+    if (moving) requestAnimationFrame(follow);
+  };
+  addEventListener('pointermove', e => {
+    if (x === -999) { x = e.clientX; y = e.clientY; }
+    tx = e.clientX;
+    ty = e.clientY;
+    glow.classList.add('on');
+    if (!moving) { moving = true; requestAnimationFrame(follow); }
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => glow.classList.remove('on'));
+}
