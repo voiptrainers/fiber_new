@@ -37,7 +37,7 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
   canvas.className = 'sparkles';
   canvas.setAttribute('aria-hidden', 'true');
   document.body.append(canvas);
-  const ctx = canvas.getContext('2d'), colors = ['#ffffff', '#c6f432', '#2fe0a5', '#ff9a3c'];
+  const ctx = canvas.getContext('2d'), colors = ['#ffffff', '#ffb547', '#ff6b8a', '#c48bff'];
   let particles = [], running = false;
   const resize = () => {
     const ratio = window.devicePixelRatio || 1;
@@ -55,7 +55,7 @@ if (!reducedMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) 
       const r = p.size * p.life;
       ctx.globalAlpha = p.life * 0.85;
       ctx.fillStyle = p.color;
-      ctx.shadowColor = '#00a878';
+      ctx.shadowColor = '#9b5cf6';
       ctx.shadowBlur = 6;
       ctx.beginPath(); // four-point sparkle
       ctx.moveTo(p.x, p.y - r * 2);
@@ -202,7 +202,7 @@ document.querySelectorAll('.page-hero, .cta, .dl-banner').forEach(host => {
   canvas.className = 'strands';
   canvas.setAttribute('aria-hidden', 'true');
   host.prepend(canvas);
-  const ctx = canvas.getContext('2d'), colors = ['#c6f432', '#2fe0a5', '#ff9a3c'];
+  const ctx = canvas.getContext('2d'), colors = ['#ffb547', '#ff6b8a', '#c48bff'];
   let width = 0, height = 0, visible = false, frame = 0;
   const draw = time => {
     ctx.clearRect(0, 0, width, height);

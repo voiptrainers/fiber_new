@@ -53,8 +53,8 @@ function page(file, title, description, body, active = file) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} | ${esc(company.name)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="theme-color" content="#061b16">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007a57'/%3E%3Cpath d='M6 22c6 0 8-12 20-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#130c2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236a3df0'/%3E%3Cpath d='M6 22c6 0 8-12 20-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="assets/style.css">
@@ -158,11 +158,11 @@ ${section(head('Product range', 'Everything for the splicing bench', '', more('p
 ${section(head('Popular models', 'Built for field work') + `<div class="grid three">${products.filter(p => p.featured).map(productCard).join('')}</div>`, 'alt')}
 <section class="section splice"><div class="wrap">${head('Inside the machine', 'How a fibre splice happens', 'Two glass fibres, thinner than a hair, joined into one path for light.')}
 <svg viewBox="0 0 1000 200" role="img" aria-label="Two fibres move together, an electric arc fuses them and light passes through" fill="none" stroke-linecap="round">
-  <g class="left"><path d="M-100 100H330" stroke="#ff7a1a" stroke-width="30"/><path d="M330 100H398" stroke="#ffd2a8" stroke-width="16"/><path d="M398 100H499" stroke="#bfeee0" stroke-width="7"/></g>
-  <g class="right"><path d="M1100 100H670" stroke="#00a878" stroke-width="30"/><path d="M670 100H602" stroke="#a8ead2" stroke-width="16"/><path d="M602 100H501" stroke="#bfeee0" stroke-width="7"/></g>
-  <path d="M500 20V70M500 180V130" stroke="#8fb0a2" stroke-width="10"/>
-  <g class="arc"><circle cx="500" cy="100" r="34" fill="#c6f43255"/><path d="M500 68l-9 24 16 8-11 30" stroke="#fff" stroke-width="5"/></g>
-  <path class="signal" d="M0 100H1000" stroke="#c6f432" stroke-width="7"/>
+  <g class="left"><path d="M-100 100H330" stroke="#ff7a1a" stroke-width="30"/><path d="M330 100H398" stroke="#ffd2a8" stroke-width="16"/><path d="M398 100H499" stroke="#e6dcff" stroke-width="7"/></g>
+  <g class="right"><path d="M1100 100H670" stroke="#9b5cf6" stroke-width="30"/><path d="M670 100H602" stroke="#d9c8ff" stroke-width="16"/><path d="M602 100H501" stroke="#e6dcff" stroke-width="7"/></g>
+  <path d="M500 20V70M500 180V130" stroke="#a196c6" stroke-width="10"/>
+  <g class="arc"><circle cx="500" cy="100" r="34" fill="#ffb54755"/><path d="M500 68l-9 24 16 8-11 30" stroke="#fff" stroke-width="5"/></g>
+  <path class="signal" d="M0 100H1000" stroke="#ffb547" stroke-width="7"/>
 </svg>
 <ol class="steps"><li><b>Strip</b><span>Remove the coating to expose clean glass.</span></li><li><b>Cleave</b><span>Cut a flat, square end face.</span></li><li><b>Align</b><span>Cameras and motors line up the two cores.</span></li><li><b>Fuse</b><span>An electric arc melts them into one.</span></li></ol></div></section>
 ${section(head('Compare', 'Choose your fusion splicer', 'Our three newest core alignment models side by side.', more('fusion-splicers.html', 'All splicers')) + compare(top))}
