@@ -8,7 +8,8 @@ exports.company = {
   logo: m + 'logo.jpeg', // Signal Fire's logo: keep only if you are allowed to use it
   productBrand: 'Signal Fire',
   productMaker: 'Signal Fire Technology Co., Ltd.',
-  tagline: 'Fibre optic splicing and testing equipment, with support you can reach.',
+  tagline: 'Signal Fire fusion splicers and fibre optic tools, supplied and serviced in India.',
+  siteUrl: 'https://signalfiresplicer.in', // used for search engine links
   phones: ['+91 7506502277', '+91 8108000212', '+91 2250020120'], // the first one shows in the top bar
   whatsapp: '917506502277', // country code + number, digits only
   email: 'support@yoshield.in',
@@ -22,7 +23,7 @@ exports.company.phone = exports.company.phones[0];
 
 // Product categories. Each gets its own page and an entry in the Products menu.
 exports.categories = [
-  { id: 'splicer', page: 'fusion-splicers.html', name: 'Optical Fiber Fusion Splicer', text: 'Core alignment machines for trunk, metro and FTTH work.', image: m + 'products/ai-30.jpg' },
+  { id: 'splicer', page: 'fusion-splicers.html', name: 'Optical Fiber Fusion Splicer', text: 'Core alignment machines for trunk, metro and FTTH work.', image: m + 'products/ai-9.jpg' },
   { id: 'tester', page: 'instruments.html', name: 'Instrument', text: 'OTDR with built-in optical power meter and light source.', image: m + 'products/zs1000.jpg' },
   { id: 'stripper', page: 'strippers.html', name: 'Signal Fire Stripper', text: 'Multi-function cable and fibre preparation.', image: m + 'products/stripper-9in1.jpg' },
   { id: 'cleaver', page: 'fiber-cleavers.html', name: 'Fiber Cleaver', text: 'Cleavers for clean, repeatable cuts.', image: m + 'products/sf11.jpg' }
@@ -82,47 +83,14 @@ exports.products = [
 // About page photos, grouped by stage of work. Files are in assets/media/about/.
 const shot = (file, title, text) => ({ src: `${m}about/${file}.jpg`, title, text });
 const trio = n => [1, 2, 3].map(i => `${n}-(${i})`);
-exports.about = [
-  { title: 'Company', photos: [
-    shot('company-building', 'Factory building', 'Production and office site in Chengdu.'),
-    shot('company-conference', 'Conference room', 'Where the team meets customers and partners.'),
-    shot('company-showroom', 'Product showroom', 'The product range on display.')] },
-  { title: '5S production management', photos: ['01', '02', '03'].map(f => shot(f, '5S production management', 'Organised, clean workstations on the production floor.')) },
-  { title: 'Automated SMT workshop', photos: [
-    shot('05', 'Automated workshop', 'Production data is recorded and managed.'), shot('04', 'Automated workshop', 'Production data is recorded and managed.'),
-    shot('06', 'Automated workshop', 'Higher efficiency with stable quality.'),
-    shot('019-(2)', 'SMT production line', 'PCB component placement is part of the quality system.'), shot('019-(1)', 'SMT production line', 'PCB component placement is part of the quality system.'),
-    shot('019-(3)', 'Reflow soldering', 'Imported reflow oven with eight temperature zones.')] },
-  { title: 'UV coating and testing', photos: [
-    shot('020-(2)', 'UV coating line', 'Protects circuit boards against moisture and water.'),
-    shot('020-(3)', 'UV coating', 'Guards against damp, dirt and salt spray and improves service life.'),
-    shot('020-(1)', 'Discharge test', 'Motherboard and high-voltage pack checked for current, voltage and short-circuit protection.')] },
-  { title: 'Ageing tests', photos: [
-    shot('021-(2)', 'Power adapter ageing', 'Real working conditions are simulated.'), shot('021-(1)', 'Power adapter ageing', 'Real working conditions are simulated.'),
-    shot('021-(3)', 'Load ageing meter', 'Computer-controlled load testing.'),
-    shot('022-(1)', '72-hour ageing test', 'Charging boards.'), shot('022-(2)', '72-hour ageing test', 'Lithium batteries.'), shot('022-(3)', '72-hour ageing test', 'Red and white lights.')] },
-  { title: 'Circuit board and battery testing', photos: [
-    shot('023-(3)', 'PCB temperature test', 'High and low temperature testing.'),
-    shot('023-(2)', 'PCB baking', 'Removes moisture to improve soldering and reduce failures.'),
-    shot('023-(1)', 'PCB cycle test', 'Ageing cycles from -20 °C to 80 °C.'),
-    shot('024-(2)', 'Lithium battery charge and discharge', 'Cells must reach full design capacity to pass.'),
-    shot('024-(3)', 'Capacity sorting', '18650 cells are sorted and screened for performance.'),
-    shot('024-(1)', 'Battery software control', 'Capacity control software.'), shot('025-(2)', 'Battery software control', 'Charge and discharge times are managed.'),
-    shot('025-(3)', 'AOI board inspection', 'Automated optical inspection with image analysis.'),
-    shot('025-(1)', 'AOI board inspection', 'Finds scratches, exposed copper, dirt, poor solder joints and wrong orientation.')] },
-  { title: 'Quality inspection', photos: [
-    shot('026-(2)', 'Quality inspection', 'Main performance is strictly checked.'),
-    shot('026-(3)', 'Semi-finished inspection', 'Units move on only after the first assembly test.'), shot('07', 'Semi-finished inspection', 'Units move on only after the first assembly test.'),
-    shot('026-(1)', 'Finished product inspection', '36 checks before leaving the factory.'),
-    shot('08', 'Dehumidification', 'Products are dried in an incubator before shipping.'), shot('09', 'Dehumidification', 'Products are dried in an incubator before shipping.')] },
-  { title: 'Warehouse and delivery', photos: [
-    ...['010', '011', '012'].map(f => shot(f, 'Warehouse', 'Stock ready for dispatch.')),
-    ...['013', '014', '015', '016', '027-(2)', '027-(3)'].map(f => shot(f, 'Delivery site', 'Orders being loaded and shipped.'))] }
-];
+// Factory photos were removed on request. Add your own here: { title, photos: [shot('file-name', title, text)] }
+exports.about = [];
+// Your own photo for the About page: save it as site/assets/media/about/owner.jpg and run node build.js
+exports.ownerPhoto = m + 'about/owner.jpg';
 
 const photo = (file, caption) => ({ src: m + file, caption });
 exports.media = {
-  heroVideo: m + 'splicer-closeup.mp4',
+  heroVideo: m + 'splicer-demo.mp4', // AI-6A+
   videos: [
     { src: m + 'splicer-closeup.mp4', caption: '11-motor fusion splicer close-up' },
     { src: m + 'splicer-demo.mp4', caption: 'Signal Fire AI-6A+ demonstration' },
@@ -138,7 +106,7 @@ exports.media = {
     { title: '138th China Import and Export Fair', when: 'Guangzhou, 15 to 19 October 2025',
       photos: [photo('expo-canton-1.jpg', 'Splicer kits on display'), photo('expo-canton-2.jpg', 'Meeting visitors at the counter'), photo('expo-canton-3.jpg', 'Explaining the product range')] }
   ],
-  factory: [photo('factory-1.jpg', 'Assembly line'), photo('factory-2.jpg', 'Assembly and testing'), photo('factory-3.jpg', 'Production equipment')]
+  factory: [] // add photo('file.jpg', 'caption') entries for your own premises
 };
 
 // Certificates issued to the manufacturer. A card appears only when its file exists.
@@ -166,6 +134,15 @@ exports.certificates = [
     cert('cert-tm-eu-zhuoshi.jpg', 'European Union', 'Zhuoshi, no. 018802832')] }
 ];
 
+// The three models you stock and want to sell first, in display order
+exports.topSellers = ['ai-9', 'ai-6a-plus', 'ai-5pro'];
+
+exports.warranty = {
+  title: 'One-Year Service Warranty',
+  note: 'On eligible fusion splicing machines. Terms and conditions apply.',
+  terms: [] // add your approved terms as text lines; until then the site says they come with the quotation
+};
+
 // ---------- Online store ----------
 exports.store = {
   gstRate: 18,
@@ -174,7 +151,11 @@ exports.store = {
 };
 // Prices are in rupees. null shows "Price on request". stock: 'in', 'low' or 'out'.
 // Easiest way to set them: open admin.html, edit, "Export store.json", save it next to this file, run: node build.js
-for (const p of exports.products) Object.assign(p, { price: null, mrp: null, stock: 'in' });
+for (const p of exports.products) Object.assign(p, {
+  price: null, mrp: null, featured: exports.topSellers.includes(p.slug),
+  stock: p.category === 'splicer' && !exports.topSellers.includes(p.slug) ? 'out' : 'in',
+  badge: p.slug === 'ai-6a-plus' ? 'Latest model' : ''
+});
 
 const fs = require('fs');
 const savedFile = require('path').join(__dirname, 'store.json');
@@ -188,6 +169,9 @@ if (fs.existsSync(savedFile)) {
   for (const p of exports.products) Object.assign(p, (saved.items || {})[p.slug]);
   if (saved.gstMode) exports.store.gstMode = saved.gstMode;
 }
+// Top sellers come first everywhere
+const rank = p => { const i = exports.topSellers.indexOf(p.slug); return i < 0 ? 99 : i; };
+exports.products.sort((a, b) => rank(a) - rank(b));
 
 // Videos on the Service page: [title, original address, local copy].
 // A local copy is used when the file exists; otherwise the video streams from the original address.

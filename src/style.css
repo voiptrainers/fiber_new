@@ -511,3 +511,10 @@ thead th,.compare thead th:first-child{background:#dbf0fc;color:#17324d}thead th
 @media(max-width:860px){.hero{padding:28px 0 40px}.hero-split{grid-template-columns:1fr;gap:28px}.hero-media{order:-1}.hero-text{padding-top:0}}
 .hero .particles{position:absolute;z-index:0}
 .hero-split{position:relative;z-index:1}
+
+/* Warranty band */
+.warranty{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;padding:26px 32px;border-radius:var(--radius);border:2px solid #ff9a4d;background:linear-gradient(110deg,#fff1e5,#e6f5fd)}
+.warranty h2{margin-bottom:4px}.warranty p{margin:0;max-width:680px}
+#warranty .section{padding-bottom:0}
+.product-top .notice{margin-bottom:16px}
+.compare .pricing{margin:0}

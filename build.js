@@ -1,7 +1,7 @@
 // Builds the website into ./site   Run:  node build.js
 const fs = require('fs');
 const path = require('path');
-const { company, categories, products, media, serviceVideos, certificates, about, store } = require('./content');
+const { company, categories, products, media, serviceVideos, certificates, about, ownerPhoto, topSellers, warranty, store } = require('./content');
 
 const out = path.join(__dirname, 'site');
 fs.mkdirSync(path.join(out, 'assets', 'media'), { recursive: true });
@@ -42,7 +42,12 @@ const m = file => `assets/media/${file}`;
 const nav = [['index.html', 'Home'], ['about.html', 'About'], ['products.html', 'Products'], ['service.html', 'Service'],
   ['certificates.html', 'Certificates'], ['gallery.html', 'Gallery'], ['downloads.html', 'Downloads'], ['contact.html', 'Contact']];
 
-function page(file, title, description, body, active = file) {
+const listed = [];
+const jsonLd = data => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+const url = file => `${company.siteUrl}/${file === 'index.html' ? '' : file.replace(/\.html$/, '')}`;
+function page(file, title, description, body, active = file, data = null) {
+  const hidden = ['admin.html', 'checkout.html', 'product.html', '404.html'].includes(file);
+  if (!hidden) listed.push(url(file));
   const link = (h, t) => `<a href="${h}"${h === active ? ' aria-current="page"' : ''}>${esc(t)}</a>`;
   const links = nav.map(([h, t]) => h !== 'products.html' ? link(h, t)
     : `<div class="drop">${link(h, t)}<button type="button" class="caret" aria-expanded="false" aria-label="Show product categories"></button><div class="menu">${categories.map(c => link(c.page, c.name)).join('')}</div></div>`).join('');
@@ -53,6 +58,7 @@ function page(file, title, description, body, active = file) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} | ${esc(company.name)}</title>
 <meta name="description" content="${esc(description)}">
+${hidden ? '' : `<link rel="canonical" href="${url(file)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url(file)}">`}${data ? jsonLd(data) : ''}
 <meta name="theme-color" content="#17324d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b4500a'/%3E%3Cpath d='M6 22c6 0 8-12 20-12' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -108,7 +114,7 @@ const pricing = (p, cls = '') => `<div class="pricing${cls}" data-pricing="${p.s
 const buyButton = (p, kind, cls) => `<button type="button" class="btn ${cls}" data-${kind}="${p.slug}"${p.stock === 'out' ? ' disabled' : ''}>${kind === 'add' ? 'Add to Cart' : 'Buy Now'}</button>`;
 const productCard = p => `<article class="card product" data-category="${p.category}">
   <div class="media">${picture(p.category, p.name, p.image)}</div>
-  <span class="tag">${esc(category(p.category).name)}</span>
+  <span class="tag">${esc(category(p.category).name)}${p.badge ? ` · ${esc(p.badge)}` : ''}</span>
   <h3><a class="cover" href="product-${p.slug}.html">${esc(p.name)}</a></h3><p>${esc(p.summary)}</p>
   <ul class="chips">${chips(p)}</ul>
   <div class="buy">${pricing(p)}<div class="buy-buttons">${buyButton(p, 'add', 'small outline')}${buyButton(p, 'buynow', 'small')}</div></div></article>`;
@@ -132,29 +138,38 @@ const compare = list => {
   <tbody>${rows.map(r => {
     const differs = new Set(list.map(p => p.specs[r])).size > 1;
     return `<tr${differs ? ' class="differs"' : ''}><th scope="row">${esc(r)}</th>${list.map(p => `<td>${esc(p.specs[r] || '-')}</td>`).join('')}</tr>`;
-  }).join('')}</tbody></table></div>
+  }).join('')}
+  <tr><th scope="row">Price</th>${list.map(p => `<td>${pricing(p)}</td>`).join('')}</tr>
+  <tr><th scope="row">Service warranty</th>${list.map(() => '<td>1 year on eligible machines*</td>').join('')}</tr>
+  <tr><th scope="row">Quotation</th>${list.map(p => `<td><a class="btn small" href="${wa(`Hello, please send me a quote for ${p.name}.`)}" target="_blank" rel="noopener">Get a Quote</a></td>`).join('')}</tr>
+  </tbody></table></div>
+  <p class="note">*${esc(warranty.note)}</p>
   <p class="note">Highlighted rows show where the models differ. A dash means no figure was published. Confirm before ordering.</p>`;
 };
 const splicers = products.filter(p => p.category === 'splicer');
-const top = splicers.slice(0, 3);
+const top = topSellers.map(s => products.find(p => p.slug === s)).filter(Boolean);
+const others = splicers.filter(p => !topSellers.includes(p.slug));
+const warrantyBand = () => section(`<div class="warranty"><div><h2>${esc(warranty.title)}</h2><p>${esc(warranty.note)} After-sales support, technical assistance, servicing and repair for customers across India.</p></div>
+  <a class="btn" href="service.html#warranty">Warranty and service</a></div>`, 'tight');
 
 // ---------- Home ----------
 const heroSrc = find(media.heroVideo);
-page('index.html', 'Fibre optic splicing and testing equipment', company.tagline, `
+page('index.html', 'Signal Fire Fusion Splicer Supplier in India', 'Signal Fire AI-9, AI-6A Plus and AI-5 Pro fusion splicers and FTTH fibre tools, with a one-year service warranty on eligible machines and repair support across India.', `
 <section class="hero">
   <div class="wrap hero-split">
-  <div class="hero-text"><span class="kicker">Fibre optic equipment</span><h1>Splice, test and finish fibre <em>with confidence</em></h1>
-  <p>Fusion splicers, testers and field tools for telecom, FTTH and security network teams, with support from people who know the work.</p>
-  <div class="actions"><a class="btn" href="products.html">Explore products</a><a class="btn ghost" href="contact.html">Request a demo</a></div>
-  <dl class="stats"><div><dt>Splice time</dt><dd>6 s</dd></div><div><dt>Heating time</dt><dd>15 s</dd></div><div><dt>Magnification</dt><dd>320x</dd></div></dl>
-  <p class="fine">AI-X2, AI-30 and AI-20 published figures</p></div>
+  <div class="hero-text"><span class="kicker">Signal Fire in India</span><h1>AI-9, AI-6A+ and AI-5Pro <em>fusion splicers</em></h1>
+  <p>Our in-stock, top-selling Signal Fire models, supplied and serviced across India for telecom, FTTH and security network teams.</p>
+  <div class="actions"><a class="btn" href="#top-selling">View top sellers</a><a class="btn ghost" href="contact.html">Get a Quote</a></div>
+  <dl class="stats"><div><dt>AI-9 splice time</dt><dd>5 s</dd></div><div><dt>Service warranty*</dt><dd>1 year</dd></div><div><dt>Magnification</dt><dd>up to 320x</dd></div></dl>
+  <p class="fine">*${esc(warranty.note)}</p></div>
   ${heroSrc ? `<div class="hero-media">${video(heroSrc, 'Fusion splicer video', 'class="hero-video" controls')}</div>` : ''}
   </div>
 </section>
-${(list => `<div class="ticker"><div>${list}${list.replace('<ul>', '<ul aria-hidden="true">')}</div></div>`)(`<ul>${products.slice(0, 12).map(p => `<li>${esc(p.name)}</li>`).join('')}</ul>`)}
-<span id="range" class="anchor"></span>
+${(list => `<div class="ticker"><div>${list}${list.replace('<ul>', '<ul aria-hidden="true">')}</div></div>`)(`<ul>${products.filter(p => p.stock !== 'out').map(p => `<li>${esc(p.name)}</li>`).join('')}</ul>`)}
+<span id="top-selling" class="anchor"></span>
+${section(head('In stock now', 'Top Selling Products') + `<div class="grid three">${top.map(productCard).join('')}</div>`)}
+${warrantyBand()}
 ${section(head('Product range', 'Everything for the splicing bench', '', more('products.html', 'All products')) + `<div class="grid four">${categories.map(c => `<a class="card link" href="${c.page}"><div class="media">${picture(c.id, c.name, c.image)}</div><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></a>`).join('')}</div>`)}
-${section(head('Popular models', 'Built for field work') + `<div class="grid three">${products.filter(p => p.featured).map(productCard).join('')}</div>`, 'alt')}
 <section class="section splice"><div class="wrap">${head('Inside the machine', 'How a fibre splice happens', 'Two glass fibres, thinner than a hair, joined into one path for light.')}
 <svg viewBox="0 0 1000 200" role="img" aria-label="Two fibres move together, an electric arc fuses them and light passes through" fill="none" stroke-linecap="round">
   <g class="left"><path d="M-100 100H330" stroke="#ff7a1a" stroke-width="30"/><path d="M330 100H398" stroke="#ffd2a8" stroke-width="16"/><path d="M398 100H499" stroke="#a6d8f5" stroke-width="7"/></g>
@@ -164,7 +179,8 @@ ${section(head('Popular models', 'Built for field work') + `<div class="grid thr
   <path class="signal" d="M0 100H1000" stroke="#ff9a4d" stroke-width="7"/>
 </svg>
 <ol class="steps"><li><b>Strip</b><span>Remove the coating to expose clean glass.</span></li><li><b>Cleave</b><span>Cut a flat, square end face.</span></li><li><b>Align</b><span>Cameras and motors line up the two cores.</span></li><li><b>Fuse</b><span>An electric arc melts them into one.</span></li></ol></div></section>
-${section(head('Compare', 'Choose your fusion splicer', 'Our three newest core alignment models side by side.', more('fusion-splicers.html', 'All splicers')) + compare(top))}
+${section(head('Compare', 'Choose your fusion splicer', 'Our three in-stock models side by side.', more('fusion-splicers.html', 'All splicers')) + compare(top))}
+${section(head('Other models', 'Currently out of stock', 'Ask us about availability.') + `<div class="grid four">${others.map(productCard).join('')}</div>`)}
 ${section(head('Why work with us', 'Support does not stop at the sale') + cards([
   ['Setup and training', 'We walk your technicians through the machine, from first splice to routine cleaning.'],
   ['Repair and maintenance', 'Send in a machine for inspection, electrode replacement or calibration.'],
@@ -178,24 +194,30 @@ ${cta}`);
 const tile = x => `<figure class="tile"><a class="zoom" href="${x.src}" data-caption="${esc(`${x.title}: ${x.text}`)}">
   <img src="${x.src}" alt="${esc(x.title)}" loading="lazy"><figcaption><b>${esc(x.title)}</b><span>${esc(x.text)}</span></figcaption></a></figure>`;
 const groups = about.map(g => ({ ...g, photos: g.photos.filter(x => find(x.src)) })).filter(g => g.photos.length);
-page('about.html', 'About us', `About ${company.name}`, hero('About us', company.tagline, [['About']]) +
-  section(`<div class="split"><div>${head('Who we are', 'Fibre tools, explained simply')}
-  <p>${esc(company.name)} supplies fibre optic splicing and testing equipment to installers, contractors and network operators. We help you pick the right model, learn to use it and keep it working.</p>
-  <p>The products shown on this site carry the ${esc(company.productBrand)} brand, made by ${esc(company.productMaker)}</p></div>
-  <div class="media big">${picture('tester', `${company.productBrand} product showroom`, m('about/company-showroom.jpg'))}</div></div>`) +
+page('about.html', 'About us', `${company.name} supplies and services Signal Fire fusion splicers and fibre optic tools in India.`, hero('About us', company.tagline, [['About']]) +
+  section(`<div class="split"><div>${head('Who we are', 'Signal Fire fusion splicers, supplied in India')}
+  <p>${esc(company.name)} supplies Signal Fire optical fusion splicers, fibre optic tools, testing equipment and related accessories to installers, contractors and network operators in India. We help you choose a model, learn to use it and keep it working.</p>
+  <p><b>Manufacturer:</b> Signal Fire is the brand of ${esc(company.productMaker.replace(/\.$/, ''))}., which makes the equipment in China.</p>
+  <p><b>Supplier and service provider in India:</b> ${esc(company.name)} handles sales, support and service. ${esc(warranty.title)} on eligible fusion splicing machines.</p></div>
+  <div class="media big">${find(ownerPhoto) ? `<img class="photo" src="${ownerPhoto}" alt="${esc(company.name)} with a Signal Fire fusion splicer" loading="lazy">` : picture('splicer', 'Signal Fire AI-9 fusion splicer', m('products/ai-9.jpg'))}</div></div>`) +
   groups.map((g, i) => section(head(`${company.productBrand} factory`, g.title) + `<div class="tiles${g.title === 'Company' ? ' wide' : ''}">${g.photos.map(tile).join('')}</div>`, i % 2 ? '' : 'alt')).join('') +
   section(head('How we work', 'Three promises') + cards([['Honest advice', 'We recommend what the job needs, even when it is the smaller model.'], ['Clear pricing', 'Written quotes that list what is in the box.'], ['Reachable support', 'Phone, WhatsApp and email during working hours.']])) + cta);
 
 // ---------- Products ----------
-page('products.html', 'Products', 'Fusion splicers, OTDRs, strippers and fibre cleavers.', hero('Products', 'Filter by category, or open any product for details.', [['Products']]) +
+page('products.html', 'Signal Fire Fusion Splicers and FTTH Fibre Tools', 'Signal Fire fusion splicers, OTDRs, fibre strippers and cleavers supplied across India.', hero('Products', 'Filter by category, or open any product for details.', [['Products']]) +
   section(`<div class="filters" role="group" aria-label="Filter products"><button data-filter="all" aria-pressed="true">All products</button>${categories.map(c => `<button id="${c.id}" data-filter="${c.id}" aria-pressed="false">${esc(c.name)}</button>`).join('')}</div>
   <div class="grid four" data-grid="all">${products.map(productCard).join('')}</div>`) + cta);
 
 for (const c of categories) {
   const list = products.filter(p => p.category === c.id);
-  page(c.page, c.name, c.text, hero(c.name, c.text, [['Products', 'products.html'], [c.name]]) +
-    section(`<div class="grid ${list.length < 4 ? 'three' : 'four'}" data-grid="${c.id}">${list.map(productCard).join('')}</div>`) +
-    (c.id === 'splicer' ? section(head('Compare', 'All fusion splicers', 'Scroll sideways to see every model.') + compare(list), 'alt') : '') + cta, c.page);
+  const splice = c.id === 'splicer';
+  page(c.page, splice ? 'Optical Fiber Fusion Splicing Machine Supplier in India' : c.name, splice ? 'Signal Fire AI-9, AI-6A Plus and AI-5 Pro optical fiber fusion splicers in India, with service warranty on eligible machines and repair support.' : c.text,
+    hero(c.name, c.text, [['Products', 'products.html'], [c.name]]) +
+    (splice
+      ? section(head('In stock now', 'Top Selling Products') + `<div class="grid three">${top.map(productCard).join('')}</div>` ) + warrantyBand() +
+        section(head('Compare', 'Top sellers side by side') + compare(top), 'alt') +
+        section(head('Other models', 'Currently out of stock') + `<div class="grid four" data-grid="splicer">${others.map(productCard).join('')}</div>`)
+      : section(`<div class="grid ${list.length < 4 ? 'three' : 'four'}" data-grid="${c.id}">${list.map(productCard).join('')}</div>`)) + cta, c.page);
 }
 
 for (const p of products) {
@@ -203,24 +225,28 @@ for (const p of products) {
   const cat = category(p.category);
   const related = products.filter(o => o !== p).sort((a, b) => (b.category === p.category) - (a.category === p.category)).slice(0, 4);
   const shots = p.gallery.filter(g => find(g));
-  page(`product-${p.slug}.html`, p.name, p.summary, hero(p.name, p.summary, [['Products', 'products.html'], [cat.name, cat.page], [p.name]]) +
+  const seoName = topSellers.includes(p.slug) ? `Signal Fire ${p.name.replace('+', ' Plus').replace('5Pro', '5 Pro')} Price in India` : `Signal Fire ${p.name}`;
+  page(`product-${p.slug}.html`, seoName, `${seoName}. ${p.summary} Sales, service and support across India.`, hero(p.name, p.summary, [['Products', 'products.html'], [cat.name, cat.page], [p.name]]) +
     section(`<div class="split product-top"><div><a class="media big zoom" href="${find(p.image)}" data-caption="${esc(p.name)}">${picture(p.category, p.name, p.image)}</a>
     ${shots.length ? `<div class="thumbs">${shots.map((g, i) => `<a class="zoom" href="${g}" data-caption="${esc(`${p.name}, photo ${i + 2}`)}"><img src="${g}" alt="${esc(`${p.name}, photo ${i + 2}`)}" loading="lazy"></a>`).join('')}</div>` : ''}</div><div>
     <span class="tag">${esc(cat.name)}</span><h2>${esc(p.name)}</h2><p>${esc(p.summary)}</p>
     <ul class="chips large">${chips(p)}</ul>
     ${pricing(p, ' large')}
+    ${p.category === 'splicer' ? `<p class="notice"><b>${esc(warranty.title)}</b> ${esc(warranty.note)} <a href="service.html#warranty">Details</a></p>` : ''}
     <div class="buy-row"><div class="qty"><button type="button" data-qty="-1" aria-label="Decrease quantity">−</button><input id="buy-qty" data-id="${p.slug}" type="number" min="1" max="99" value="1" aria-label="Quantity"><button type="button" data-qty="1" aria-label="Increase quantity">+</button></div>
     ${buyButton(p, 'add', 'outline')}${buyButton(p, 'buynow', '')}</div>
     <div class="actions"><a class="btn outline" href="${wa(`Hello, please send me a quote for ${p.name}.`)}" target="_blank" rel="noopener">Get a quote on WhatsApp</a><a class="btn outline" href="contact.html">Ask a question</a></div></div></div>`) +
     section(head('Technical data', 'Specifications') + `<div class="table"><table><tbody>${entries.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p class="note">Figures as published by ${esc(company.productBrand)}; confirm before ordering.</p>`, 'alt') +
-    section(head('Also consider', 'Related products') + `<div class="grid four">${related.map(productCard).join('')}</div>`) + cta, cat.page);
+    section(head('Also consider', 'Related products') + `<div class="grid four">${related.map(productCard).join('')}</div>`) + cta, cat.page,
+    { '@context': 'https://schema.org', '@type': 'Product', name: `Signal Fire ${p.name}`, brand: { '@type': 'Brand', name: company.productBrand }, image: `${company.siteUrl}/${p.image}`, description: p.summary });
 }
 
 // ---------- Service ----------
 const faq = [['How often should electrodes be replaced?', 'Follow the arc count in the user manual, and replace earlier if splice loss rises.'],
   ['Why is my splice loss high?', 'Check for dust on the V-grooves and lenses, inspect the cleave angle and run an arc calibration.'],
   ['How do I send a machine for repair?', 'Contact us with the model, serial number and a short description of the fault. We will confirm the next steps.']];
-page('service.html', 'Service and support', 'Training, repair, maintenance and help for fibre equipment.', hero('Service & Support', 'Keep your tools working on site.', [['Service']]) +
+page('service.html', 'Fusion Splicing Machine Repair and Service in India', 'Servicing, repair, technical assistance and a one-year service warranty on eligible Signal Fire fusion splicing machines.', hero('Service & Support', 'Keep your tools working on site.', [['Service']]) +
+  `<div id="warranty">${section(head('Warranty', warranty.title, warranty.note) + (warranty.terms.length ? `<ul class="ticks">${warranty.terms.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p>The written warranty terms and conditions are provided with your quotation. Ask us before you order.</p>'))}</div>` +
   section(cards([['Installation and training', 'On-site or video sessions for new users.'], ['Repair and calibration', 'Fault finding, part replacement and testing.'], ['Warranty help', 'Share your invoice and serial number and we will check your cover.']])) +
   section(head('How repair works', 'Four simple steps') + cards([['Tell us the fault', 'Send the model, serial number and a short description.'], ['Send the machine', 'We confirm where and how to send it.'], ['Approve the quote', 'We check it and tell you the cost before repair work.'], ['Get it back', 'The machine is tested and returned to you.']], 'four'), 'alt') +
   `<div id="videos">${section(head('Videos', 'Service and product videos', `Demonstrations and how-to clips published by ${esc(company.productMaker)}`) +
@@ -237,11 +263,11 @@ page('certificates.html', 'Certificates', `Authorisations and trademark registra
 
 // ---------- Gallery ----------
 const photos = (list, type) => `<div class="grid three gallery">${list.map(x => figure(find(x.src), picture(type, x.caption, x.src), x.caption)).join('')}</div>`;
-page('gallery.html', 'Gallery', `${company.productBrand} products in action, at trade shows and in production.`,
-  hero('Gallery', `${company.productBrand} products in action, at trade shows and in production.`) +
+page('gallery.html', 'Gallery', `${company.productBrand} products in action and at trade shows.`,
+  hero('Gallery', `${company.productBrand} products in action and at trade shows.`) +
   section(head('Videos', 'See splicers at work') + `<div class="grid two">${media.videos.filter(v => find(v.src)).map(v => figure('', video(v.src, v.caption, 'controls'), v.caption)).join('')}</div>`) +
   media.events.map(e => ({ ...e, photos: e.photos.filter(x => find(x.src)) })).filter(e => e.photos.length).map((e, i) => section(head('Trade show', e.title, `${e.when}. ${company.productBrand} stand.`) + photos(e.photos, 'splicer'), i % 2 ? '' : 'alt')).join('') +
-  section(head('Manufacturing', `Inside the ${company.productBrand} factory`, 'Chengdu, China.') + photos(media.factory, 'cleaver'), 'alt') + cta);
+  (media.factory.length ? section(head('Our premises', 'Where we work') + photos(media.factory, 'cleaver'), 'alt') : '') + cta);
 
 // ---------- Downloads, Dealer, Contact ----------
 const apps = [
@@ -336,3 +362,6 @@ page('404.html', 'Page not found', 'Page not found.', hero('Page not found', 'Th
 
 console.log('Built', fs.readdirSync(out).filter(f => f.endsWith('.html')).length, 'pages in', out);
 if (missing.size) console.log('Optional media not found (fallback shown):\n  ' + [...missing].join('\n  '));
+
+fs.writeFileSync(path.join(out, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${listed.map(u => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(out, 'robots.txt'), `User-agent: *\nDisallow: /admin\nDisallow: /checkout\nSitemap: ${company.siteUrl}/sitemap.xml\n`);
